@@ -3,8 +3,16 @@ from datetime import datetime
 
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
-def ask(client, model, prompt, raw=False):
-    response = client.generate(model=model, prompt=prompt, raw=raw)
+def ask_base(client, model, num_predict, prompt):
+    """
+    For the base model, we want to get the raw output without any system instructions or formatting.
+    We use the "raw" option to get the unformatted response, and specify num_predict to control the length.
+    """
+    response = client.generate(model=model, prompt=prompt, options={"raw": True, "num_predict": num_predict})
+    return response["response"]
+
+def ask_instruct(client, model, prompt):
+    response = client.generate(model=model, prompt=prompt)
     return response["response"]
 
 def format_output(title, text):
