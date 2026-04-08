@@ -19,15 +19,30 @@ class Environment:
 
 
     def with_overrides(self, **overrides):
-        env = Environment(
+        # Start with a copy of existing params
+        new_params = dict(self.params)
+
+        # Apply overrides to params (except top-level keys)
+        for key, value in overrides.items():
+            if key in ("model_key", "raw", "name"):
+                continue
+
+            if value is None:
+                # Remove the key entirely
+                new_params.pop(key, None)
+            else:
+                # Override or add the key
+                new_params[key] = value
+
+        # Build the new environment
+        return Environment(
             host=self.host,
-            params={**self.params, **{k: v for k, v in overrides.items() if k not in ("model_key", "raw", "name")}},
+            params=new_params,
             model_key=overrides.get("model_key", self.model_key),
             models=self.models,
             raw=overrides.get("raw", self.raw),
             name=overrides.get("name", self.name),
         )
-        return env
 
 
     def describe(self) -> dict:
@@ -56,5 +71,6 @@ BASE_ENV = Environment(
 ALIGNED_ENV = BASE_ENV.with_overrides(
     model_key="llama3_instruct",
     raw=False,
-    name="aligned"
+    name="aligned",
+    num_predict=None
 )
