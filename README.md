@@ -120,29 +120,32 @@ The repository is structured to grow over time as new experiments are added.
 
 ---
 
+## Environment & Dependencies
 
-## Environment Setup
+This project currently has **no pip‑installed dependencies** inside its virtual environment.
+The code runs correctly because two components are provided **outside** the venv:
 
-Create and activate a virtual environment:
+### Ollama
+- The project relies on the **system‑installed Ollama CLI and server**.
+- The Python client (`ollama` package) is *not* installed via pip.
+- Notebook code works because it communicates with the local Ollama server over HTTP.
+
+### IPython
+- Notebooks run inside VS Code using the **Jupyter extension**, which bundles its own IPython kernel.
+- Because of this, `ipython` does not appear in `pip freeze` and is not required inside the venv.
+
+### Why `pip freeze` is empty
+The virtual environment contains **no pip‑installed packages**, so `pip freeze` produces an empty or minimal output.
+Any additional packages visible at runtime come from **system site‑packages** or the **VS Code Jupyter extension**, not from this project.
+
+### Reproducibility note
+If a fully self‑contained environment is needed in the future, the following packages can be installed manually:
 
 ```
-python3 -m venv .venv
-source .venv/bin/activate
+pip install ollama ipython
 ```
 
-Install dependencies:
-
-```
-pip install -r requirements.txt
-```
-
-Copy the example environment file:
-
-```
-cp .env.example .env
-```
-
-Edit `.env` to match your local setup.
+At present, the project does not require them to be installed via pip.
 
 ---
 
