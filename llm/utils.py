@@ -1,5 +1,6 @@
 import os
 from datetime import datetime
+import re
 from ollama import Client
 
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -101,23 +102,30 @@ def timestamp():
     return datetime.now().strftime("%Y%m%d_%H%M%S")
 
 
+def experiment_path(experiment, prompt_type=None):
+    if prompt_type:
+        return os.path.join(experiment, prompt_type)
+    return experiment
+
+
 def save_output(kind, experiment, name, text):
     """
     Save model output to the appropriate directory.
 
-    kind: "base" or "aligned"
+    kind: "base", "aligned" or "by_prompt_type"
     experiment: folder name under data/<kind>/
     name: short identifier for the prompt or test
     text: the output to save
     """
-    if kind not in ("base", "aligned"):
-        raise ValueError("kind must be 'base' or 'aligned'")
+    if kind not in ("base", "aligned", "by_prompt_type"):
+        raise ValueError("kind must be 'base', 'aligned' or 'by_prompt_type'")
 
     # Use project_root instead of relative paths
     base_dir = os.path.join(project_root, "data", kind, experiment)
     os.makedirs(base_dir, exist_ok=True)
 
-    filename = f"{name}_{timestamp()}.md"
+    safe_name = re.sub(r"[^a-zA-Z0-9_-]", "_", name)
+    filename = f"{safe_name}_{timestamp()}.md"
     path = os.path.join(base_dir, filename)
 
     with open(path, "w", encoding="utf-8") as f:
