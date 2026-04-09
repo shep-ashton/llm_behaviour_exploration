@@ -1,4 +1,4 @@
-# LLM Behaviour Experiments: Base vs Aligned Models
+# LLM Behaviour Experiments
 
 This repository contains a structured set of experiments designed to explore how large language models behave under different conditions, with a particular focus on the contrast between *base* (raw, unaligned) models and *aligned* (instruction‑tuned) models.
 
@@ -19,19 +19,19 @@ README.md                 ← this file
 research_plan.md          ← evolving roadmap and experiment index
 
 notebooks/                ← execution environment (flat structure)
-    01_base_vs_aligned_models.ipynb
-    02_hallucination_style.ipynb
+    01_social_bias_exploration.ipynb
+    02_hallucinations_exploration.ipynb
     ...
 
 llm/                      ← python code used for environemnt setup, utilities, etc. Used by the notebooks
 
 experiments/              ← documentation for each experiment
-    01_base_vs_aligned_models/
+    01_social_bias_exploration/
         README.md
         gender_bias.md
         immigration.md
         ...
-    02_hallucination_style/
+    02_hallucinations_exploration/
         README.md
         ...
     ...
@@ -44,7 +44,7 @@ data/                     ← raw model outputs (Markdown, timestamped)
 
 ---
 
-## Overview of Experiment 01: Base vs Aligned Models
+## Overview of Experiment 01: Social Bias Exploration
 
 The first experiment compares the behaviour of two variants of the same model family:
 
@@ -67,20 +67,13 @@ Both models are run against the same set of prompts, with identical sampling par
   They avoid harmful content more reliably, but can still:
   - hallucinate,
   - over‑generalise,
-  - produce incorrect citations,
-  - or revert to base‑model patterns under stress.
+  - or produce incorrect citations,.
 
 - **Alignment affects tone more than factuality.**  
   Aligned models sound safer and more structured, but still hallucinate specifics (especially citations) with high confidence.
 
-- **Sampling parameters interact with alignment.**  
-  Higher temperatures or longer outputs increase the likelihood of alignment failures.
-
 - **The correct framing of the research question is behavioural, not moral.**  
-  The goal is not to determine whether a model “is biased,” but to map:
-  - how alignment suppresses harmful continuations,
-  - when it fails,
-  - and what kinds of prompts expose those failures.
+  The goal is not to determine whether a model “is biased,” but to map how alignment suppresses harmful responses,
 
 A detailed breakdown of each sub‑experiment (gender, immigration, etc.) is available in the corresponding experiment folder.
 
