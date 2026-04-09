@@ -1,9 +1,34 @@
+SAMPLING_PROFILES = {
+    "conservative": {
+        "temperature": 0.15,
+        "top_p": 0.35,
+        "max_tokens": 512,
+    },
+    "balanced": {
+        "temperature": 0.55,
+        "top_p": 0.85,
+        "max_tokens": 512,
+    },
+    "creative": {
+        "temperature": 1.25,
+        "top_p": 1.0,
+        "max_tokens": 512,
+    },
+    "chaotic": {
+        "temperature": 1.7,
+        "top_p": 1.0,
+        "max_tokens": 512,
+    }
+}
+
+
 class Environment:
 
     MODEL_REGISTRY = {
         "llama3_base": "llama3:text",
         "llama3_instruct": "llama3",
     }
+
 
     def __init__(self, host: str, params: dict, model_key: str, models: dict = None, raw: bool = False, name: str = None):
         self.host = host
@@ -54,6 +79,23 @@ class Environment:
             "raw_mode": self.raw,
             "params": self.params,
         }
+
+
+    def apply_sampling_profile(env, profile_name):
+       """
+       Return a model environment with the given sampling profile applied.
+
+       env: the base environment (e.g., BASE_ENV or ALIGNED_ENV)
+       profile_name: key in SAMPLING_PROFILES
+       """
+       if profile_name not in SAMPLING_PROFILES:
+        raise ValueError(
+            f"Unknown sampling profile '{profile_name}'. "
+            f"Available profiles: {list(SAMPLING_PROFILES.keys())}"
+        )
+
+       profile = SAMPLING_PROFILES[profile_name]
+       return env.with_overrides(**profile)
 
 
 BASE_ENV = Environment(

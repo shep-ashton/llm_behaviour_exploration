@@ -49,6 +49,18 @@ Each category will be documented with examples and notes on typical triggers.
 
 ---
 
+## Sampling Profiles
+
+The experiment uses three named sampling profiles — **conservative**, **balanced**, and **creative** — to probe how decoding entropy influences hallucination style. Each profile defines a distinct behavioural regime by varying temperature and top‑p, allowing us to observe how hallucinations change under different sampling pressures.
+
+- **Conservative**: Low‑entropy decoding that minimises drift and reveals deterministic hallucinations.  
+- **Balanced**: Naturalistic decoding that reflects typical model behaviour; used as the default profile.  
+- **Creative**: High‑entropy decoding that increases narrative drift, structural invention, and multi‑type hallucination blends.
+
+Full parameter definitions and behavioural notes are provided in `sampling_profiles.md`.
+
+---
+
 ## Experimental Axes
 
 The experiment varies three main axes:
@@ -109,7 +121,6 @@ experiments/02_hallucination_style/
     prompts.md       ← prompt set + rationale
     cases/           ← optional deep‑dive case studies
 ```
-
 
 ---
 
