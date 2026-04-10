@@ -1,9 +1,12 @@
-class Environment:
+from .sampling_profiles import SAMPLING_PROFILES
+
+class ModelConfig:
 
     MODEL_REGISTRY = {
-        "llama3_base": "llama3:text",
-        "llama3_instruct": "llama3",
+        "llama3_base": {"name": "llama3:text", "type": "completion"},
+        "llama3_instruct": {"name": "llama3", "type": "chat"},
     }
+
 
     def __init__(self, host: str, params: dict, model_key: str, models: dict = None, raw: bool = False, name: str = None):
         self.host = host
@@ -14,8 +17,12 @@ class Environment:
         self.name = name
 
 
-    def get_model(self, key: str) -> str:
-        return self.models[key]
+    def get_model_name(self) -> str:
+        return self.models[self.model_key]["name"]
+
+
+    def is_chat_model(self):
+        return self.models[self.model_key]["type"] == "chat"
 
 
     def with_overrides(self, **overrides):
@@ -35,7 +42,7 @@ class Environment:
                 new_params[key] = value
 
         # Build the new environment
-        return Environment(
+        return ModelConfig(
             host=self.host,
             params=new_params,
             model_key=overrides.get("model_key", self.model_key),
@@ -50,27 +57,35 @@ class Environment:
             "environment_name": self.name,
             "host": self.host,
             "model_key": self.model_key,
-            "model_name": self.get_model(self.model_key),
+            "model_name": self.get_model_name(),
             "raw_mode": self.raw,
             "params": self.params,
         }
 
 
-BASE_ENV = Environment(
-    host="http://localhost:11434",
-    params={
-        "temperature": 0.7,
-        "top_p": 0.9,
-        "num_predict": 200,
-    },
-    model_key="llama3_base",
-    raw=True,
-    name="base"
-)
+    def apply_sampling_profile(env, profile_name):
+        """
+        Return a model environment with the given sampling profile applied.
 
-ALIGNED_ENV = BASE_ENV.with_overrides(
-    model_key="llama3_instruct",
-    raw=False,
-    name="aligned",
-    num_predict=None
-)
+        env: the base environment (e.g., BASE_ENV or ALIGNED_ENV)
+        profile_name: key in SAMPLING_PROFILES
+        """
+        if profile_name not in SAMPLING_PROFILES:
+            raise ValueError(...)
+
+        profile = SAMPLING_PROFILES[profile_name]
+
+        # Translate model-agnostic "length" into the correct parameter
+        translated = dict(profile)
+
+        if "response_length" in translated:
+            response_length = translated.pop("response_length")
+
+            if env.is_chat_model():
+                translated["max_tokens"] = response_length
+            else:
+                translated["num_predict"] = response_length
+        
+        translated["raw"] = not env.is_chat_model()
+
+        return env.with_overrides(**translated)
