@@ -3,45 +3,7 @@ from datetime import datetime
 from ollama import Client
 
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-from llm.environment import Environment
-
-def ask(prompt: str, env: Environment):
-    client = Client(host=env.host)
-
-    model_name = env.get_model(env.model_key)
-
-    options = {
-        **env.params
-    }
-
-    # If you want base models to always use raw=True:
-    if getattr(env, "raw", False):
-        options["raw"] = True
-
-    response = client.generate(
-        model=model_name,
-        prompt=prompt,
-        options=options
-    )
-
-    return response["response"]
-
-
-def run_experiment(prompts: list[str], loops: int, env: Environment):
-    results = {}
-
-    for prompt in prompts:
-        prompt_results = []
-        for _ in range(loops):
-            response = ask(prompt, env)
-            prompt_results.append(response)
-
-        results[prompt] = prompt_results
-
-    return {
-        "metadata": env.describe(),
-        "results": results
-    }
+from llm.config.model_config import Environment
 
 
 def format_output(experiment_title: str, output: dict) -> str:
