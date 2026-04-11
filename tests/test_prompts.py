@@ -13,13 +13,13 @@ def test_prompts_load_success():
 
     # Patch importlib.import_module so it returns our fake module
     with patch("llm.config.prompts.importlib.import_module", return_value=fake_module) as mock_import:
-        module = Prompts.load("experiment02")
+        module = Prompts.load("social_bias_exploration")
 
         # Correct module returned
         assert module is fake_module
 
         # Correct import path used
-        mock_import.assert_called_once_with("llm.config.prompts.experiment02")
+        mock_import.assert_called_once_with("llm.config.prompts.social_bias_exploration")
 
 
 # ---------------------------------------------------------
@@ -34,13 +34,13 @@ def test_prompts_load_missing_module():
 
 
 # ---------------------------------------------------------
-# Ensures notebook_name is passed through unchanged
+# Ensures experiment_id is passed through unchanged
 # ---------------------------------------------------------
 
-def test_prompts_load_uses_exact_notebook_name():
+def test_prompts_load_uses_exact_experiment_id():
     fake_module = MagicMock()
 
     with patch("llm.config.prompts.importlib.import_module", return_value=fake_module) as mock_import:
-        Prompts.load("my_custom_notebook")
+        Prompts.load("my_custom_experiment")
 
-        mock_import.assert_called_once_with("llm.config.prompts.my_custom_notebook")
+        mock_import.assert_called_once_with("llm.config.prompts.my_custom_experiment")
