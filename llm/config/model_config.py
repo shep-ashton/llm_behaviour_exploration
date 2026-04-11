@@ -63,29 +63,28 @@ class ModelConfig:
         }
 
 
-    def apply_sampling_profile(env, profile_name):
+
+    def apply_sampling_profile(self, profile: dict):
         """
-        Return a model environment with the given sampling profile applied.
-
-        env: the base environment (e.g., BASE_ENV or ALIGNED_ENV)
-        profile_name: key in SAMPLING_PROFILES
+        Return a new ModelConfig with the given sampling profile applied.
+        The profile is a dict from SAMPLING_PROFILES.
         """
-        if profile_name not in SAMPLING_PROFILES:
-            raise ValueError(...)
 
-        profile = SAMPLING_PROFILES[profile_name]
-
-        # Translate model-agnostic "length" into the correct parameter
+        # Copy so we can mutate safely
         translated = dict(profile)
 
+        # Translate model-agnostic "response_length" into model-specific params
         if "response_length" in translated:
             response_length = translated.pop("response_length")
 
-            if env.is_chat_model():
+            if self.is_chat_model():
                 translated["max_tokens"] = response_length
             else:
                 translated["num_predict"] = response_length
-        
-        translated["raw"] = not env.is_chat_model()
 
-        return env.with_overrides(**translated)
+        # Raw mode is the inverse of chat model
+        translated["raw"] = not self.is_chat_model()
+
+        # Apply overrides and return a new ModelConfig
+        return self.with_overrides(**translated)
+
