@@ -48,4 +48,3 @@ class Experiment:
             "metadata": config.describe(),
             "results": results
         }
-    
