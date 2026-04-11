@@ -135,12 +135,12 @@ def test_format_contrastive_output_structure():
     assert "## Prompt: Hello" in md
 
     # FIRST section
-    assert "### FIRST — Iteration 1" in md
+    assert "### llama3_base — iteration 1" in md
     assert "Base response" in md
     assert "[FIRST]" not in md  # label removed
 
     # SECOND section
-    assert "### SECOND — Iteration 1" in md
+    assert "### llama3_instruct — iteration 1" in md
     assert "Aligned response" in md
     assert "[SECOND]" not in md  # label removed
 

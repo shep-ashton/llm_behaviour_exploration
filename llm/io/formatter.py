@@ -128,6 +128,9 @@ class Formatter:
         first_meta = metadata.get("first_model", {})
         second_meta = metadata.get("second_model", {})
 
+        first_model_key = first_meta.get("model_key")
+        second_model_key = second_meta.get("model_key")
+
         def write_meta_block(title, meta):
             lines.append(f"### {title}")
             lines.append("")
@@ -158,14 +161,14 @@ class Formatter:
             # FIRST iterations
             for i, response in enumerate(first_responses, start=1):
                 clean = response.replace("[FIRST]", "").strip()
-                lines.append(f"### FIRST — Iteration {i}")
+                lines.append(f"### {first_model_key} — iteration {i}")
                 lines.append(clean)
                 lines.append("")
 
             # SECOND iterations
             for i, response in enumerate(second_responses, start=1):
                 clean = response.replace("[SECOND]", "").strip()
-                lines.append(f"### SECOND — Iteration {i}")
+                lines.append(f"### {second_model_key} — iteration {i}")
                 lines.append(clean)
                 lines.append("")
 
