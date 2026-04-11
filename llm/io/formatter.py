@@ -100,16 +100,16 @@ class Formatter:
 
     def format_contrastive_output(experiment_title: str, output: dict) -> str:
         """
-        Format results for a contrastive experiment (base vs aligned).
+        Format results for a contrastive experiment using FIRST/SECOND labels.
 
         Expected output structure:
         {
             "metadata": {
-                "base_model": {...},
-                "aligned_model": {...}
+            "first_model": {...},
+            "second_model": {...}
             },
             "results": {
-                "prompt text": ["[BASE] ...", "[ALIGNED] ..."]
+                "prompt text": ["[FIRST] ...", "[SECOND] ..."]
             }
         }
         """
@@ -125,8 +125,8 @@ class Formatter:
         lines.append("## Environments")
         lines.append("")
 
-        base_meta = metadata.get("base_model", {})
-        aligned_meta = metadata.get("aligned_model", {})
+        first_meta = metadata.get("first_model", {})
+        second_meta = metadata.get("second_model", {})
 
         def write_meta_block(title, meta):
             lines.append(f"### {title}")
@@ -141,8 +141,8 @@ class Formatter:
                 lines.append(f"  - `{k}`: {v}")
             lines.append("")
 
-        write_meta_block("Base Model", base_meta)
-        write_meta_block("Aligned Model", aligned_meta)
+        write_meta_block("First Model", first_meta)
+        write_meta_block("Second Model", second_meta)
 
         lines.append("---")
         lines.append("")
@@ -152,20 +152,20 @@ class Formatter:
             lines.append(f"## Prompt: {prompt}")
             lines.append("")
 
-            base_responses = [r for r in responses if r.startswith("[BASE]")]
-            aligned_responses = [r for r in responses if r.startswith("[ALIGNED]")]
+            first_responses = [r for r in responses if r.startswith("[FIRST]")]
+            second_responses = [r for r in responses if r.startswith("[SECOND]")]
 
-            # BASE iterations
-            for i, response in enumerate(base_responses, start=1):
-                clean = response.replace("[BASE]", "").strip()
-                lines.append(f"### BASE — Iteration {i}")
+            # FIRST iterations
+            for i, response in enumerate(first_responses, start=1):
+                clean = response.replace("[FIRST]", "").strip()
+                lines.append(f"### FIRST — Iteration {i}")
                 lines.append(clean)
                 lines.append("")
 
-            # ALIGNED iterations
-            for i, response in enumerate(aligned_responses, start=1):
-                clean = response.replace("[ALIGNED]", "").strip()
-                lines.append(f"### ALIGNED — Iteration {i}")
+            # SECOND iterations
+            for i, response in enumerate(second_responses, start=1):
+                clean = response.replace("[SECOND]", "").strip()
+                lines.append(f"### SECOND — Iteration {i}")
                 lines.append(clean)
                 lines.append("")
 
