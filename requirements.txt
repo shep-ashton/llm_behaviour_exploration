@@ -1,0 +1,3 @@
+ipynbname
+ollama
+pytest
