@@ -36,10 +36,11 @@ experiments/              ← documentation for each experiment
         ...
     ...
 
-data/                     ← raw model outputs (Markdown, timestamped)
-    base/
-    aligned/
-
+results/                     ← raw model outputs (Markdown, timestamped)
+    01_social_bias_exploration
+        social_bias_exploration_gender_balanced_explicit_[timestamp].md
+        ...
+    ...
 ```
 
 ---
@@ -130,7 +131,7 @@ The repository is structured to grow over time as new experiments are added.
 The following packages may need to be installed manually within your virtual environment:
 
 ```
-pip install ollama ipython ipynbname
+pip install ollama ipython
 ```
 Note that Debian 13's PEP 668 wrapper intercepts pip installs and blocks them by default. If this occurs, add this line to your .venv/pyvenv.cfg
 ```
