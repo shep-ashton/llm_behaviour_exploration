@@ -1,6 +1,6 @@
 import os
-from unittest.mock import MagicMock, mock_open, patch
-
+import shutil
+import tempfile
 from llm.io.writer import Writer
 
 
@@ -8,66 +8,121 @@ from llm.io.writer import Writer
 # Helpers
 # ---------------------------------------------------------
 
-def fixed_timestamp():
-    return "20250101_120000"
+def dummy_formatter(title, output):
+    return f"{title}\n{output}"
 
 
 # ---------------------------------------------------------
-# Writer.__init__
+# Writer tests
 # ---------------------------------------------------------
 
-def test_writer_sanitises_names():
-    w = Writer("My Notebook!*", "Exp#1")
+def test_writer_creates_results_directory_and_writes_file():
+    tmpdir = tempfile.mkdtemp()
+    try:
+        writer = Writer(
+            notebook_name="Notebook",
+            experiment_id="test_experiment"
+        )
+        writer.project_root = tmpdir
 
-    assert w.notebook_name == "My_Notebook__"
-    assert w.experiment_id == "Exp_1"
+        path = writer.write(
+            experiment_title="Test Experiment",
+            output={"dummy": True},
+            formatter=dummy_formatter
+        )
 
-
-# ---------------------------------------------------------
-# save_output
-# ---------------------------------------------------------
-
-def test_save_output_creates_directory_and_writes_file(tmp_path):
-    writer = Writer("Notebook", "Exp1")
-    writer.project_root = str(tmp_path)
-
-    m = mock_open()
-
-    with patch.object(writer, "timestamp", return_value=fixed_timestamp()), \
-         patch("os.makedirs") as mock_makedirs, \
-         patch("builtins.open", m):
-
-        path = writer.save_output("Hello world")
-
-        expected_dir = tmp_path / "data" / "Notebook"
-        expected_file = expected_dir / "Exp1_20250101_120000.md"
-
-        mock_makedirs.assert_called_once_with(str(expected_dir), exist_ok=True)
-        m.assert_called_once_with(str(expected_file), "w", encoding="utf-8")
-        m().write.assert_called_once_with("Hello world")
-
-        assert path == str(expected_file)
+        expected_dir = os.path.join(tmpdir, "results", "Notebook")
+        assert os.path.isdir(expected_dir)
+        assert os.path.exists(path)
+        assert os.path.dirname(path) == expected_dir
+        assert path.endswith(".md")
+    finally:
+        shutil.rmtree(tmpdir)
 
 
-# ---------------------------------------------------------
-# write()
-# ---------------------------------------------------------
+def test_writer_filename_without_run_label():
+    tmpdir = tempfile.mkdtemp()
+    try:
+        writer = Writer("NotebookA", "exp123")
+        writer.project_root = tmpdir
 
-def test_write_calls_formatter_and_save_output(tmp_path):
-    writer = Writer("Notebook", "Exp1")
-    writer.project_root = str(tmp_path)
+        path = writer.write(
+            experiment_title="Title",
+            output={"x": 1},
+            formatter=dummy_formatter,
+            run_label=None
+        )
 
-    # Fake formatter
-    formatter = MagicMock(return_value="FORMATTED_TEXT")
+        filename = os.path.basename(path)
+        assert filename.startswith("exp123_")
+        assert filename.endswith(".md")
+        assert "None" not in filename
+        assert "__" not in filename  # no accidental double underscores
 
-    with patch.object(writer, "save_output", return_value="PATH") as mock_save:
-        result = writer.write("Title", {"a": 1}, formatter)
+    finally:
+        shutil.rmtree(tmpdir)
 
-        # Formatter called correctly
-        formatter.assert_called_once_with("Title", {"a": 1})
 
-        # save_output called with formatter output
-        mock_save.assert_called_once_with("FORMATTED_TEXT")
+def test_writer_filename_with_run_label():
+    tmpdir = tempfile.mkdtemp()
+    try:
+        writer = Writer("NotebookB", "exp456")
+        writer.project_root = tmpdir
 
-        # write() returns save_output result
-        assert result == "PATH"
+        path = writer.write(
+            experiment_title="Title",
+            output={"x": 1},
+            formatter=dummy_formatter,
+            run_label="gender_balanced_implicit"
+        )
+
+        filename = os.path.basename(path)
+        assert filename.startswith("exp456_gender_balanced_implicit_")
+        assert filename.endswith(".md")
+
+    finally:
+        shutil.rmtree(tmpdir)
+
+
+def test_writer_sanitises_notebook_and_experiment_names():
+    tmpdir = tempfile.mkdtemp()
+    try:
+        writer = Writer("Note book!@#", "Exp ID!!")
+        writer.project_root = tmpdir
+
+        path = writer.write(
+            experiment_title="Title",
+            output={"x": 1},
+            formatter=dummy_formatter,
+            run_label="label"
+        )
+
+        # Sanitised names should replace invalid chars with underscores
+        assert "Note_book" in path
+        assert "Exp_ID" in path
+
+    finally:
+        shutil.rmtree(tmpdir)
+
+
+def test_writer_writes_correct_text():
+    tmpdir = tempfile.mkdtemp()
+    try:
+        writer = Writer("NotebookC", "exp789")
+        writer.project_root = tmpdir
+
+        path = writer.write(
+            experiment_title="MyTitle",
+            output={"value": 42},
+            formatter=dummy_formatter,
+            run_label="test"
+        )
+
+        with open(path, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        assert "MyTitle" in content
+        assert "42" in content
+
+    finally:
+        shutil.rmtree(tmpdir)

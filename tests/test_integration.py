@@ -70,7 +70,7 @@ def test_full_integration_single_model(tmp_path):
                 )
 
                 # Expected path
-                expected_dir = tmp_path / "data" / "Notebook"
+                expected_dir = tmp_path / "results" / "Notebook"
                 expected_file = expected_dir / "Exp1_20250101_120000.md"
 
                 # Directory created
