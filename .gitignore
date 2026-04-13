@@ -208,4 +208,5 @@ __marimo__/
 
 # Project local data
 results/*
+!results/**/
 !results/**/*.md
