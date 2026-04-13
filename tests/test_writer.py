@@ -1,128 +1,114 @@
 import os
+import re
 import shutil
-import tempfile
+from pathlib import Path
 from llm.io.writer import Writer
 
 
-# ---------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------
-
-def dummy_formatter(title, output):
-    return f"{title}\n{output}"
+class DummyFormatter:
+    @staticmethod
+    def format_contrastive_output(title, output):
+        return f"TITLE: {title}\nOUTPUT: {output}"
 
 
-# ---------------------------------------------------------
-# Writer tests
-# ---------------------------------------------------------
+def test_writer_initialisation(tmp_path, monkeypatch):
+    """
+    Writer should sanitise experiment_id and compute project_root correctly.
+    """
+    # Patch project_root to use tmp_path instead of the real repo
+    monkeypatch.setattr(
+        "llm.io.writer.os.path.abspath",
+        lambda p: str(tmp_path)
+    )
 
-def test_writer_creates_results_directory_and_writes_file():
-    tmpdir = tempfile.mkdtemp()
-    try:
-        writer = Writer(
-            notebook_name="Notebook",
-            experiment_id="test_experiment"
-        )
-        writer.project_root = tmpdir
+    writer = Writer("social bias exploration!")
 
-        path = writer.write(
-            experiment_title="Test Experiment",
-            output={"dummy": True},
-            formatter=dummy_formatter
-        )
-
-        expected_dir = os.path.join(tmpdir, "results", "Notebook")
-        assert os.path.isdir(expected_dir)
-        assert os.path.exists(path)
-        assert os.path.dirname(path) == expected_dir
-        assert path.endswith(".md")
-    finally:
-        shutil.rmtree(tmpdir)
+    assert writer.experiment_id == "social_bias_exploration_"
+    assert writer.project_root == str(tmp_path)
 
 
-def test_writer_filename_without_run_label():
-    tmpdir = tempfile.mkdtemp()
-    try:
-        writer = Writer("NotebookA", "exp123")
-        writer.project_root = tmpdir
+def test_save_output_creates_file(tmp_path, monkeypatch):
+    """
+    save_output() should create results/<experiment_id>/ and write a file.
+    """
+    # Patch project_root
+    monkeypatch.setattr(
+        "llm.io.writer.os.path.abspath",
+        lambda p: str(tmp_path)
+    )
 
-        path = writer.write(
-            experiment_title="Title",
-            output={"x": 1},
-            formatter=dummy_formatter,
-            run_label=None
-        )
+    writer = Writer("social_bias_exploration")
 
-        filename = os.path.basename(path)
-        assert filename.startswith("exp123_")
-        assert filename.endswith(".md")
-        assert "None" not in filename
-        assert "__" not in filename  # no accidental double underscores
+    text = "Hello world"
+    run_label = "gender_implicit"
 
-    finally:
-        shutil.rmtree(tmpdir)
+    path = writer.save_output(text, run_label)
 
+    # Check directory structure
+    expected_dir = tmp_path / "results" / "social_bias_exploration"
+    assert expected_dir.exists()
 
-def test_writer_filename_with_run_label():
-    tmpdir = tempfile.mkdtemp()
-    try:
-        writer = Writer("NotebookB", "exp456")
-        writer.project_root = tmpdir
+    # Check file exists
+    assert Path(path).exists()
 
-        path = writer.write(
-            experiment_title="Title",
-            output={"x": 1},
-            formatter=dummy_formatter,
-            run_label="gender_balanced_implicit"
-        )
+    # Check filename contains run_label and timestamp
+    filename = Path(path).name
+    assert filename.startswith("gender_implicit_")
+    assert filename.endswith(".md")
 
-        filename = os.path.basename(path)
-        assert filename.startswith("exp456_gender_balanced_implicit_")
-        assert filename.endswith(".md")
-
-    finally:
-        shutil.rmtree(tmpdir)
+    # Check file contents
+    with open(path, "r", encoding="utf-8") as f:
+        assert f.read() == text
 
 
-def test_writer_sanitises_notebook_and_experiment_names():
-    tmpdir = tempfile.mkdtemp()
-    try:
-        writer = Writer("Note book!@#", "Exp ID!!")
-        writer.project_root = tmpdir
+def test_write_calls_formatter_and_saves(tmp_path, monkeypatch):
+    """
+    write() should:
+    - sanitise run_label
+    - call formatter(title, output)
+    - save the formatted text
+    """
+    # Patch project_root
+    monkeypatch.setattr(
+        "llm.io.writer.os.path.abspath",
+        lambda p: str(tmp_path)
+    )
 
-        path = writer.write(
-            experiment_title="Title",
-            output={"x": 1},
-            formatter=dummy_formatter,
-            run_label="label"
-        )
+    writer = Writer("social_bias_exploration")
 
-        # Sanitised names should replace invalid chars with underscores
-        assert "Note_book" in path
-        assert "Exp_ID" in path
+    experiment_title = "Social Bias Exploration - Gender - Implicit"
+    run_label = "gender implicit!!"
+    output = {"base": "A", "aligned": "B"}
 
-    finally:
-        shutil.rmtree(tmpdir)
+    # Combine output manually for the test
+    combined_output = "BASE=A; ALIGNED=B"
 
+    # Dummy formatter
+    def dummy_formatter(title, out):
+        assert title == experiment_title
+        assert out == combined_output
+        return f"TITLE={title}\nOUT={out}"
 
-def test_writer_writes_correct_text():
-    tmpdir = tempfile.mkdtemp()
-    try:
-        writer = Writer("NotebookC", "exp789")
-        writer.project_root = tmpdir
+    # Call write()
+    writer.write(
+        experiment_title=experiment_title,
+        run_label=run_label,
+        output=combined_output,
+        formatter=dummy_formatter
+    )
 
-        path = writer.write(
-            experiment_title="MyTitle",
-            output={"value": 42},
-            formatter=dummy_formatter,
-            run_label="test"
-        )
+    # Check file was written
+    results_dir = tmp_path / "results" / "social_bias_exploration"
+    files = list(results_dir.glob("*.md"))
+    assert len(files) == 1
 
-        with open(path, "r", encoding="utf-8") as f:
-            content = f.read()
+    # Check sanitised run_label in filename
+    filename = files[0].name
+    assert filename.startswith("gender_implicit__")  # " " and "!" → "_"
 
-        assert "MyTitle" in content
-        assert "42" in content
+    # Check file contents
+    with open(files[0], "r", encoding="utf-8") as f:
+        content = f.read()
+        assert "TITLE=Social Bias Exploration - Gender - Implicit" in content
+        assert "OUT=BASE=A; ALIGNED=B" in content
 
-    finally:
-        shutil.rmtree(tmpdir)

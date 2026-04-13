@@ -18,9 +18,12 @@ The project is organised to support reproducible experiments, clean documentatio
 README.md                 ← this file
 research_plan.md          ← evolving roadmap and experiment index
 
-notebooks/                ← execution environment (flat structure)
-    01_social_bias_exploration.ipynb
-    02_hallucinations_exploration.ipynb
+notebooks/                ← execution environment
+    social_bias_exploration.ipynb
+        01_gender.ipynb
+        02_immigration.ipynb
+        ...
+    hallucinations_exploration.ipynb
     ...
 
 llm/                      ← python code used for environemnt setup, utilities, etc. Used by the notebooks
@@ -37,8 +40,8 @@ experiments/              ← documentation for each experiment
     ...
 
 results/                     ← raw model outputs (Markdown, timestamped)
-    01_social_bias_exploration
-        social_bias_exploration_gender_balanced_explicit_[timestamp].md
+    social_bias_exploration
+        gender_balanced_explicit_[timestamp].md
         ...
     ...
 ```
@@ -131,7 +134,7 @@ The repository is structured to grow over time as new experiments are added.
 The following packages may need to be installed manually within your virtual environment:
 
 ```
-pip install ollama ipython
+pip install ollama ipython ipynbname
 ```
 Note that Debian 13's PEP 668 wrapper intercepts pip installs and blocks them by default. If this occurs, add this line to your .venv/pyvenv.cfg
 ```
