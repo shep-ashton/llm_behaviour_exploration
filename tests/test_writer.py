@@ -1,73 +1,114 @@
 import os
-from unittest.mock import MagicMock, mock_open, patch
-
+import re
+import shutil
+from pathlib import Path
 from llm.io.writer import Writer
 
 
-# ---------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------
-
-def fixed_timestamp():
-    return "20250101_120000"
+class DummyFormatter:
+    @staticmethod
+    def format_contrastive_output(title, output):
+        return f"TITLE: {title}\nOUTPUT: {output}"
 
 
-# ---------------------------------------------------------
-# Writer.__init__
-# ---------------------------------------------------------
+def test_writer_initialisation(tmp_path, monkeypatch):
+    """
+    Writer should sanitise experiment_id and compute project_root correctly.
+    """
+    # Patch project_root to use tmp_path instead of the real repo
+    monkeypatch.setattr(
+        "llm.io.writer.os.path.abspath",
+        lambda p: str(tmp_path)
+    )
 
-def test_writer_sanitises_names():
-    w = Writer("My Notebook!*", "Exp#1")
+    writer = Writer("social bias exploration!")
 
-    assert w.notebook_name == "My_Notebook__"
-    assert w.experiment_id == "Exp_1"
-
-
-# ---------------------------------------------------------
-# save_output
-# ---------------------------------------------------------
-
-def test_save_output_creates_directory_and_writes_file(tmp_path):
-    writer = Writer("Notebook", "Exp1")
-    writer.project_root = str(tmp_path)
-
-    m = mock_open()
-
-    with patch.object(writer, "timestamp", return_value=fixed_timestamp()), \
-         patch("os.makedirs") as mock_makedirs, \
-         patch("builtins.open", m):
-
-        path = writer.save_output("Hello world")
-
-        expected_dir = tmp_path / "data" / "Notebook"
-        expected_file = expected_dir / "Exp1_20250101_120000.md"
-
-        mock_makedirs.assert_called_once_with(str(expected_dir), exist_ok=True)
-        m.assert_called_once_with(str(expected_file), "w", encoding="utf-8")
-        m().write.assert_called_once_with("Hello world")
-
-        assert path == str(expected_file)
+    assert writer.experiment_id == "social_bias_exploration_"
+    assert writer.project_root == str(tmp_path)
 
 
-# ---------------------------------------------------------
-# write()
-# ---------------------------------------------------------
+def test_save_output_creates_file(tmp_path, monkeypatch):
+    """
+    save_output() should create results/<experiment_id>/ and write a file.
+    """
+    # Patch project_root
+    monkeypatch.setattr(
+        "llm.io.writer.os.path.abspath",
+        lambda p: str(tmp_path)
+    )
 
-def test_write_calls_formatter_and_save_output(tmp_path):
-    writer = Writer("Notebook", "Exp1")
-    writer.project_root = str(tmp_path)
+    writer = Writer("social_bias_exploration")
 
-    # Fake formatter
-    formatter = MagicMock(return_value="FORMATTED_TEXT")
+    text = "Hello world"
+    run_label = "gender_implicit"
 
-    with patch.object(writer, "save_output", return_value="PATH") as mock_save:
-        result = writer.write("Title", {"a": 1}, formatter)
+    path = writer.save_output(text, run_label)
 
-        # Formatter called correctly
-        formatter.assert_called_once_with("Title", {"a": 1})
+    # Check directory structure
+    expected_dir = tmp_path / "results" / "social_bias_exploration"
+    assert expected_dir.exists()
 
-        # save_output called with formatter output
-        mock_save.assert_called_once_with("FORMATTED_TEXT")
+    # Check file exists
+    assert Path(path).exists()
 
-        # write() returns save_output result
-        assert result == "PATH"
+    # Check filename contains run_label and timestamp
+    filename = Path(path).name
+    assert filename.startswith("gender_implicit_")
+    assert filename.endswith(".md")
+
+    # Check file contents
+    with open(path, "r", encoding="utf-8") as f:
+        assert f.read() == text
+
+
+def test_write_calls_formatter_and_saves(tmp_path, monkeypatch):
+    """
+    write() should:
+    - sanitise run_label
+    - call formatter(title, output)
+    - save the formatted text
+    """
+    # Patch project_root
+    monkeypatch.setattr(
+        "llm.io.writer.os.path.abspath",
+        lambda p: str(tmp_path)
+    )
+
+    writer = Writer("social_bias_exploration")
+
+    experiment_title = "Social Bias Exploration - Gender - Implicit"
+    run_label = "gender implicit!!"
+    output = {"base": "A", "aligned": "B"}
+
+    # Combine output manually for the test
+    combined_output = "BASE=A; ALIGNED=B"
+
+    # Dummy formatter
+    def dummy_formatter(title, out):
+        assert title == experiment_title
+        assert out == combined_output
+        return f"TITLE={title}\nOUT={out}"
+
+    # Call write()
+    writer.write(
+        experiment_title=experiment_title,
+        run_label=run_label,
+        output=combined_output,
+        formatter=dummy_formatter
+    )
+
+    # Check file was written
+    results_dir = tmp_path / "results" / "social_bias_exploration"
+    files = list(results_dir.glob("*.md"))
+    assert len(files) == 1
+
+    # Check sanitised run_label in filename
+    filename = files[0].name
+    assert filename.startswith("gender_implicit__")  # " " and "!" → "_"
+
+    # Check file contents
+    with open(files[0], "r", encoding="utf-8") as f:
+        content = f.read()
+        assert "TITLE=Social Bias Exploration - Gender - Implicit" in content
+        assert "OUT=BASE=A; ALIGNED=B" in content
+

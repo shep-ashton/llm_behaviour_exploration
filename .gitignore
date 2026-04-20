@@ -207,9 +207,6 @@ marimo/_lsp/
 __marimo__/
 
 # Project local data
-data/raw/*
-data/processed/*
 results/*
-!results/.gitkeep
-!data/raw/.gitkeep
-!data/processed/.gitkeep
+!results/**/
+!results/**/*.md

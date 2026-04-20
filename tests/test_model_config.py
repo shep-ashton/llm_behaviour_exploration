@@ -124,17 +124,6 @@ def test_describe_structure():
 # 5. apply_sampling_profile()
 # ---------------------------------------------------------
 
-def test_apply_sampling_profile_invalid():
-    env = ModelConfig(
-        host="localhost",
-        params={},
-        model_key="llama3_instruct",
-    )
-
-    with pytest.raises(ValueError):
-        ModelConfig.apply_sampling_profile(env, "not_a_profile")
-
-
 def test_apply_sampling_profile_chat_model():
     env = ModelConfig(
         host="localhost",
@@ -143,9 +132,8 @@ def test_apply_sampling_profile_chat_model():
         raw=False,
     )
 
-    new_env = ModelConfig.apply_sampling_profile(env, "balanced")
-
     profile = SAMPLING_PROFILES["balanced"]
+    new_env = env.apply_sampling_profile(profile)
 
     # temperature and top_p applied
     assert new_env.params["temperature"] == profile["temperature"]
@@ -167,9 +155,8 @@ def test_apply_sampling_profile_completion_model():
         raw=False,
     )
 
-    new_env = ModelConfig.apply_sampling_profile(env, "balanced")
-
     profile = SAMPLING_PROFILES["balanced"]
+    new_env = env.apply_sampling_profile(profile)
 
     # temperature and top_p applied
     assert new_env.params["temperature"] == profile["temperature"]
@@ -190,7 +177,8 @@ def test_apply_sampling_profile_returns_new_instance():
         model_key="llama3_instruct",
     )
 
-    new_env = ModelConfig.apply_sampling_profile(env, "balanced")
+    profile = SAMPLING_PROFILES["balanced"]
+    new_env = env.apply_sampling_profile(profile)
 
     assert new_env is not env
     assert new_env.params is not env.params

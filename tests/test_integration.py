@@ -47,7 +47,7 @@ def test_full_integration_single_model(tmp_path):
         # -------------------------------------------------
         # 4. Prepare writer (override project_root)
         # -------------------------------------------------
-        writer = Writer("Notebook", "Exp1")
+        writer = Writer("social_bias_exploration")
         writer.project_root = str(tmp_path)
 
         # Fix timestamp for deterministic filename
@@ -63,21 +63,24 @@ def test_full_integration_single_model(tmp_path):
                 # -------------------------------------------------
                 # 6. Format + write output
                 # -------------------------------------------------
-                path = writer.write(
-                    "Integration Test",
-                    output,
-                    Formatter.format_single_output,
+                result = writer.write(
+                    experiment_title="Integration Test",
+                    run_label="gender_implicit",
+                    output=output,
+                    formatter=Formatter.format_single_output,
                 )
 
+                assert result == "Experiment complete and results saved."
+
                 # Expected path
-                expected_dir = tmp_path / "data" / "Notebook"
-                expected_file = expected_dir / "Exp1_20250101_120000.md"
+                expected_dir = tmp_path / "results" / "social_bias_exploration"
+                expected_file = expected_dir / "gender_implicit_20250101_120000.md"
 
                 # Directory created
-                assert os.path.dirname(path) == str(expected_dir)
+                assert os.path.dirname(m.call_args[0][0]) == str(expected_dir)
 
                 # Correct filename
-                assert path == str(expected_file)
+                assert m.call_args[0][0] == str(expected_file)
 
                 # File write happened
                 m.assert_called_once_with(str(expected_file), "w", encoding="utf-8")

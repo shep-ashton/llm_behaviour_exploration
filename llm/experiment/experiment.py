@@ -32,7 +32,7 @@ class Experiment:
         )
         return response["message"]["content"]
 
-    def run_experiment(self, prompts: list[str], loops: int = 1) -> dict:
+    def run_experiment(self, prompts: list[str], loops: int = 3) -> dict:
         config = self.config
         results = {}
 

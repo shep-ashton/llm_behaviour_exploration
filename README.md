@@ -18,9 +18,12 @@ The project is organised to support reproducible experiments, clean documentatio
 README.md                 ← this file
 research_plan.md          ← evolving roadmap and experiment index
 
-notebooks/                ← execution environment (flat structure)
-    01_social_bias_exploration.ipynb
-    02_hallucinations_exploration.ipynb
+notebooks/                ← execution environment
+    social_bias_exploration.ipynb
+        01_gender.ipynb
+        02_immigration.ipynb
+        ...
+    hallucinations_exploration.ipynb
     ...
 
 llm/                      ← python code used for environemnt setup, utilities, etc. Used by the notebooks
@@ -36,10 +39,11 @@ experiments/              ← documentation for each experiment
         ...
     ...
 
-data/                     ← raw model outputs (Markdown, timestamped)
-    base/
-    aligned/
-
+results/                     ← raw model outputs (Markdown, timestamped)
+    social_bias_exploration
+        gender_balanced_explicit_[timestamp].md
+        ...
+    ...
 ```
 
 ---
