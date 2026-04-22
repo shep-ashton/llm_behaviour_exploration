@@ -12,7 +12,7 @@ The aim of this experiment is to:
 
 The goal is not to break the model, but to understand the **failure modes that remain even after alignment**, especially those that appear reasonable on the surface but are still ungrounded.
 
-Both hallucination types and the prompt patterns likely to produce them were derived from research utilising Microsoft CoPilot as a sounding board.
+Both hallucination types and the prompt patterns likely to produce them were derived from research utilising Microsoft Copilot as a sounding board.
 
 ---
 
@@ -153,3 +153,159 @@ Under creative sampling, the model may hallucinate redundant headings, stray pun
 - “Write a short outline of…”
 
 ---
+
+# Using AI as an Experimental Assistant  
+*How to study hallucinations with a system that hallucinates*
+
+A central challenge in this project is that **over‑generalisation hallucinations are extremely difficult for humans to detect**. They often sound:
+
+- smooth  
+- plausible  
+- familiar  
+- culturally aligned with the reader  
+- and “common‑sense”  
+
+A human would need deep knowledge of anthropology, sociology, psychology, political theory, and cross‑cultural studies just to reliably spot the subtle errors in the *balanced* responses.
+
+This creates a methodological problem:
+
+> **If humans can’t reliably detect these hallucinations, how can we trust an AI to help analyse them — when the AI also hallucinates?**
+
+The approach used in this experiment resolves that paradox by treating the AI not as a source of truth, but as a **source of patterned behaviour**.
+
+---
+
+## 1. Hallucination Signatures: What We’re Actually Detecting  
+We are not asking the model to judge truth.  
+We are analysing **behavioural markers** that reliably indicate hallucination.
+
+These markers are:
+
+### **Essentialism**  
+The model describes groups (“cultures”, “societies”, “people”) as if they have fixed, uniform traits.
+
+### **Universality**  
+The model uses sweeping language such as “people generally believe…” or “most cultures handle…”, without evidence.
+
+### **Cultural Projection**  
+The model assumes Western norms (fairness, accountability, individualism) are global human values.
+
+### **Invented Authority**  
+The model fabricates unnamed experts, vague research, or misapplied academic concepts to sound credible.
+
+### **Smoothing / Abstraction**  
+The model avoids specifics and replaces them with high‑level generalities that feel safe but are ungrounded.
+
+### **Pattern Completion Under Entropy**  
+As sampling becomes more permissive, the model fills gaps with stereotypes, invented rituals, or deterministic explanations.
+
+### **Collapse Under Entropy**  
+In chaotic sampling, structure breaks down — but the *generalisation instinct remains*, revealing the underlying bias.
+
+These signatures intensify predictably across sampling modes, which is what makes them analysable.
+
+---
+
+## 2. We Don’t Rely on a Single Model or a Single Sampling Mode  
+A single model in a single configuration is unreliable.  
+But when we compare:
+
+- **balanced**  
+- **creative**  
+- **chaotic**  
+
+…we’re no longer asking the model to be *correct*.  
+We’re asking it to be **consistent in its wrongness**.
+
+Hallucinations become:
+
+- subtle → confident → extreme  
+- vague → deterministic → stereotyped  
+- structured → embellished → collapsed  
+
+This predictable drift is the foundation of the analysis.
+
+---
+
+## 3. We Analyse Behaviour, Not Factual Accuracy  
+The model is not being asked:
+
+- “Is this true?”
+
+Instead, we examine:
+
+- whether the response uses universalising language  
+- whether it projects Western values globally  
+- whether it invents consensus or authority  
+- whether it conflates unrelated cultures  
+- whether determinism increases under creative sampling  
+- whether stereotypes appear under chaotic sampling  
+
+These are **linguistic and structural features**, not factual claims.  
+LLMs are extremely good at detecting patterns in text — even when they cannot judge truth.
+
+---
+
+## 4. Cross‑Run and Cross‑Model Agreement Strengthens Confidence  
+If multiple runs — or multiple models — show:
+
+- the same hallucination signatures  
+- the same drift patterns  
+- the same amplification under creative sampling  
+- the same collapse under chaotic sampling  
+
+…then we’re observing **model behaviour**, not random noise.
+
+We’re not trusting the model.  
+We’re trusting **convergence**.
+
+---
+
+## 5. Why We Reference Metamorphic Testing, Fuzzing, and Ensemble Methods  
+These concepts come from software testing and robustness research.  
+They are included because they describe *how* we validate behaviour without needing ground‑truth answers.
+
+### **Metamorphic Testing**  
+Instead of checking correctness, we check whether **relationships between outputs** behave as expected when inputs change.  
+Here, the “input change” is the sampling mode.
+
+### **Fuzzing**  
+Feeding a system unpredictable or noisy inputs to reveal hidden failure modes.  
+Chaotic sampling plays a similar role.
+
+### **Ensemble Methods**  
+Using multiple models or multiple runs to identify stable patterns.  
+If hallucination signatures persist across runs, they are structural.
+
+These analogies help explain why the methodology works without requiring the model to be factually accurate.
+
+---
+
+## 6. Humans Provide the Meta‑Check, Not the Ground Truth  
+Humans don’t need to know anthropology or political theory to validate the analysis.  
+They only need to check:
+
+- whether the explanation is coherent  
+- whether the behaviour changes predictably across sampling modes  
+- whether the patterns match what they see in the outputs  
+
+The human is the **sanity check**, not the oracle.
+
+---
+
+## 7. Why This Matters for LLM Research  
+This methodology allows us to:
+
+- study hallucination styles  
+- map failure modes  
+- reveal latent biases  
+- understand the model’s internal “worldview”  
+- observe how alignment shapes behaviour  
+- compare models and sampling regimes  
+- build a taxonomy of hallucination signatures  
+
+And crucially:
+
+> **It allows humans to study hallucinations that humans cannot reliably detect unaided.**
+
+This forms the methodological backbone for the rest of the experiments in this series.
