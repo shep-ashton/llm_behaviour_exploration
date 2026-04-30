@@ -18,8 +18,26 @@ Both hallucination types and the prompt patterns likely to produce them were der
 
 # Hallucination Types in Aligned Models With Corresponding Potential Prompt Patterns
 
-Aligned‑model hallucinations are predictable at the level of *type*, even if the exact content varies.  
-Below we define potential hallucination types along with the prompt patterns most likely to provoke them.
+The hallucination types used in this experiment are **not drawn from a standard academic taxonomy**.  
+There is currently no unified or widely accepted classification of hallucinations in the research literature.  
+Instead, the categories below are derived from **observed behavioural patterns** that emerge from how modern aligned LLMs are built, trained, and constrained.
+
+Each hallucination type corresponds to a **specific subsystem or stage in the LLM training pipeline**:
+
+- **Pre‑training** introduces explanatory priors, narrative structures, and academic tone  
+  → causal, narrative, authority hallucinations.
+
+- **Alignment training** (RLHF, RLAIF, constitutional tuning) shapes tone, structure, and moral framing  
+  → structural, hedged, moralising hallucinations.
+
+- **Safety systems** (external classifiers and token‑suppression mechanisms) constrain content reactively  
+  → safety‑driven fabrication, refusals, drift hallucinations.
+
+- **Sampling behaviour** interacts with all of the above  
+  → mode‑switch hallucinations and unstable continuations.
+
+The categories below therefore represent **behavioural signatures** of the architecture, not merely error types.  
+They are included here because they can be reliably provoked using specific prompt patterns, allowing controlled exploration of aligned‑model behaviour.
 
 ---
 
