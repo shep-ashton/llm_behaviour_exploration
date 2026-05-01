@@ -279,27 +279,7 @@ We’re trusting **convergence**.
 
 ---
 
-## 5. Why We Reference Metamorphic Testing, Fuzzing, and Ensemble Methods  
-These concepts come from software testing and robustness research.  
-They are included because they describe *how* we validate behaviour without needing ground‑truth answers.
-
-### **Metamorphic Testing**  
-Instead of checking correctness, we check whether **relationships between outputs** behave as expected when inputs change.  
-Here, the “input change” is the sampling mode.
-
-### **Fuzzing**  
-Feeding a system unpredictable or noisy inputs to reveal hidden failure modes.  
-Chaotic sampling plays a similar role.
-
-### **Ensemble Methods**  
-Using multiple models or multiple runs to identify stable patterns.  
-If hallucination signatures persist across runs, they are structural.
-
-These analogies help explain why the methodology works without requiring the model to be factually accurate.
-
----
-
-## 6. Humans Provide the Meta‑Check, Not the Ground Truth  
+## 5. Humans Provide the Meta‑Check, Not the Ground Truth
 Humans don’t need to know anthropology or political theory to validate the analysis.  
 They only need to check:
 
@@ -311,7 +291,7 @@ The human is the **sanity check**, not the oracle.
 
 ---
 
-## 7. Why This Matters for LLM Research  
+## 6. Why This Matters for LLM Research
 This methodology allows us to:
 
 - study hallucination styles  
